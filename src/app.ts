@@ -6,10 +6,15 @@ import healthRouter from './routes/health.ts';
 import productsRouter from './routes/products.ts';
 
 const app = express();
-const defaultOrigins = ['http://localhost:3000', 'http://localhost:5173'];
-const allowedOrigins = process.env.CLIENT_ORIGIN
+const defaultOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'https://organicsapp.netlify.app',
+];
+const configuredOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
   : defaultOrigins;
+const allowedOrigins = [...new Set([...configuredOrigins, 'https://organicsapp.netlify.app'])];
 
 app.use(cors({
   origin(origin, callback) {

@@ -53,3 +53,15 @@ test('admin login requires both email and password', async () => {
     error: 'Email and password are required.',
   });
 });
+
+test('CORS allows the deployed frontend origin', async () => {
+  const response = await fetch(`${baseUrl}/api/products`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://organicsapp.netlify.app',
+      'Access-Control-Request-Method': 'GET',
+    },
+  });
+
+  assert.equal(response.headers.get('access-control-allow-origin'), 'https://organicsapp.netlify.app');
+});
