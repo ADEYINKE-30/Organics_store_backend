@@ -37,7 +37,7 @@ test('product creation requires an admin token', async () => {
 
   assert.equal(response.status, 401);
   assert.deepEqual(await response.json(), {
-    error: 'Admin authentication is required.',
+    error: 'Authentication is required.',
   });
 });
 
@@ -52,6 +52,31 @@ test('admin login requires both email and password', async () => {
   assert.deepEqual(await response.json(), {
     error: 'Email and password are required.',
   });
+});
+
+test('customer registration rejects invalid credentials before database access', async () => {
+  const response = await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Customer', email: 'customer@example.com', password: 'short' }),
+  });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: 'Provide a name, valid email, and password between 12 and 128 characters.',
+  });
+});
+
+test('customer account, orders, and admin data require authentication', async () => {
+  const paths = ['/api/account', '/api/orders', '/api/admin/orders', '/api/admin/users'];
+  const responses = await Promise.all(paths.map((path) => fetch(`${baseUrl}${path}`)));
+
+  for (const response of responses) {
+    assert.equal(response.status, 401);
+    assert.deepEqual(await response.json(), {
+      error: 'Authentication is required.',
+    });
+  }
 });
 
 test('CORS allows the deployed frontend origin', async () => {

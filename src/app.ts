@@ -1,8 +1,12 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express, { type ErrorRequestHandler } from 'express';
+import accountRouter from './routes/account.ts';
+import adminRouter from './routes/admin.ts';
 import adminAuthRouter from './routes/adminAuth.ts';
+import customerAuthRouter from './routes/customerAuth.ts';
 import healthRouter from './routes/health.ts';
+import ordersRouter from './routes/orders.ts';
 import productsRouter from './routes/products.ts';
 
 const app = express();
@@ -24,6 +28,10 @@ app.use(cors({
 app.use(express.json({ limit: '1mb' }));
 app.use('/api/health', healthRouter);
 app.use('/api/admin/auth', adminAuthRouter);
+app.use('/api/auth', customerAuthRouter);
+app.use('/api/account', accountRouter);
+app.use('/api/orders', ordersRouter);
+app.use('/api/admin', adminRouter);
 app.use('/api/products', productsRouter);
 
 app.use((_req, res) => {

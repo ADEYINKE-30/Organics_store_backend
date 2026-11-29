@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAdmin } from '../middleware/requireAdmin.ts';
+import { requireAdmin, requireAuth } from '../middleware/requireAdmin.ts';
 import { Product, type ProductRecord } from '../models/product.ts';
 
 const router = Router();
@@ -79,7 +79,7 @@ router.get('/:slug', async (req, res) => {
   res.json({ product: toProduct(product) });
 });
 
-router.post('/', requireAdmin, async (req, res) => {
+router.post('/', requireAuth, requireAdmin, async (req, res) => {
   if (!isProductInput(req.body)) {
     res.status(400).json({ error: 'Product details are invalid.' });
     return;
@@ -97,7 +97,7 @@ router.post('/', requireAdmin, async (req, res) => {
   }
 });
 
-router.put('/:id', requireAdmin, async (req, res) => {
+router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
   if (!isProductInput(req.body)) {
     res.status(400).json({ error: 'Product details are invalid.' });
     return;
@@ -123,7 +123,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
   }
 });
 
-router.delete('/:id', requireAdmin, async (req, res) => {
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
   const product = await Product.findByIdAndDelete(req.params.id);
   if (!product) {
     res.status(404).json({ error: 'Product not found.' });
