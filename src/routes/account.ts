@@ -166,4 +166,17 @@ router.put('/wishlist', async (req, res) => {
   res.json({ wishlistIds: user.wishlistIds });
 });
 
+router.delete('/wishlist/:productId', async (req, res) => {
+  const user = await User.findByIdAndUpdate(
+    req.auth!.userId,
+    { $pull: { wishlistIds: req.params.productId } },
+    { new: true },
+  );
+  if (!user) {
+    res.status(404).json({ error: 'Customer account not found.' });
+    return;
+  }
+  res.json({ wishlistIds: user.wishlistIds });
+});
+
 export default router;

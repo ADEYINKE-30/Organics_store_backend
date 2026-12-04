@@ -68,8 +68,14 @@ test('customer registration rejects invalid credentials before database access',
 });
 
 test('customer account, orders, and admin data require authentication', async () => {
-  const paths = ['/api/account', '/api/orders', '/api/admin/orders', '/api/admin/users'];
-  const responses = await Promise.all(paths.map((path) => fetch(`${baseUrl}${path}`)));
+  const requests = [
+    fetch(`${baseUrl}/api/account`),
+    fetch(`${baseUrl}/api/orders`),
+    fetch(`${baseUrl}/api/admin/orders`),
+    fetch(`${baseUrl}/api/admin/users`),
+    fetch(`${baseUrl}/api/account/wishlist/product-id`, { method: 'DELETE' }),
+  ];
+  const responses = await Promise.all(requests);
 
   for (const response of responses) {
     assert.equal(response.status, 401);
